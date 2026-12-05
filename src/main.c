@@ -27,6 +27,8 @@ int main(void)
 	srand(time(NULL));
 	Card deck[32];	// space for all 32 cards
 	Player players[4];
+	int trumpSuit = -1;
+
         initDeck(deck);	// fill the deck with all 32 cards
 	shuffleDeck(deck, 32);   // shuffle it
 	
@@ -35,7 +37,17 @@ int main(void)
         	players[p].numCards = 0;        //starting every hand empty
 	}
 	dealCards(deck, players, 0,4);	// first deal
-	dealCards(deck, players, 16, 4);
+	
+	// new trump selection phase
+        printf("\n--- Trump Selection Phase ---\n");
+	printf("Player 1's initial 4 cards:\n");
+	displayHand(players[0]);
+	
+	printf("\nChoose Trump Suit (0: Clubs, 1: Diamonds, 2: Hearts, 3: Spades): ");
+	scanf("%d", &trumpSuit);
+	printf("Trump suit set to: %s\n\n", suits[trumpSuit]);
+        
+        dealCards(deck, players, 16, 4);
 	for (int p = 0; p < 4; p++)
 	{
 		printf("Player %d:\n", p + 1);
