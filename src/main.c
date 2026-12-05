@@ -1,4 +1,6 @@
 #include<stdio.h>
+#include<stdlib.h>
+#include<time.h>
 
 typedef struct{
 	int suit;	
@@ -7,19 +9,18 @@ typedef struct{
 
 void initDeck(Card deck[]);
 void printDeck(Card deck[], int n);
-
-
+void printCard(Card c);
+void shuffleDeck(Card deck[], int n);
 char suits[4][10] = {"Clubs","Diamonds","Hearts","Spades"};
 char ranks[8][3] = {"7","8","9","10","J","Q","K","A"};
 
-void printCard(Card c);
-
 int main(void)
 {
+	srand(time(NULL));
 	Card deck[32];	// space for all 32 cards
         initDeck(deck);	// fill the deck with all 32 cards
+	shuffleDeck(deck, 32);   // shuffle it
         printDeck(deck, 32);// print every card in the deck
-
 	return 0;
 }
 
@@ -52,6 +53,22 @@ void printDeck(Card deck[], int n)
         {
                 printCard(deck[i]);	// print the card in slot i
         }
-
 }
+
+void swapCards(Card *a, Card *b)
+{
+	Card temp = *a;
+	*a = *b;
+	*b = temp;
+}
+
+void shuffleDeck(Card deck[], int n)
+{
+	for(int i=n-1; i>0 ; i--)
+	{
+		int j = rand()%(i+1);
+		swapCards(&deck[i], &deck[j]);
+	}
+}
+
 
