@@ -1,9 +1,13 @@
 #include<stdio.h>
 
 typedef struct{
-	int suit;
+	int suit;	
 	int rank;
 }Card;
+
+void initDeck(Card deck[]);
+void printDeck(Card deck[], int n);
+
 
 char suits[4][10] = {"Clubs","Diamonds","Hearts","Spades"};
 char ranks[8][3] = {"7","8","9","10","J","Q","K","A"};
@@ -12,18 +16,42 @@ void printCard(Card c);
 
 int main(void)
 {
-	Card myCard;
-
-	myCard.suit = 3; //spades
-	myCard.rank = 7; //ace
-	printCard(myCard);
+	Card deck[32];	// space for all 32 cards
+        initDeck(deck);	// fill the deck with all 32 cards
+        printDeck(deck, 32);// print every card in the deck
 
 	return 0;
 }
 
+// prints one card, like "A of Spades"
 void printCard(Card c)
 {
+	// c.rank and c.suit are used as positions in the word arrays
 	printf("%s of %s\n", ranks[c.rank], suits[c.suit]);
 }
 
+// fills the deck array with all 32 cards
+void initDeck(Card deck[])
+{
+        int k = 0;
+        for (int s = 0; s < 4; s++)
+        {
+                for (int r = 0; r < 8; r++)
+                {
+                        deck[k].suit = s ;	// store the suit number in slot k
+                        deck[k].rank = r ;	// store the rank number in slot k
+                        k++;			// move on to the next slot
+                }
+        }
+}
+
+// prints n cards from the deck, one per line
+void printDeck(Card deck[], int n)
+{
+        for (int i = 0; i < n; i++)
+        {
+                printCard(deck[i]);	// print the card in slot i
+        }
+
+}
 
