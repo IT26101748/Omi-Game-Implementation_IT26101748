@@ -7,10 +7,16 @@ typedef struct{
 	int rank;
 }Card;
 
+typedef struct{
+	Card hand[8]; 
+	int numCards;
+}Player;
+
 void initDeck(Card deck[]);
 void printDeck(Card deck[], int n);
 void printCard(Card c);
 void shuffleDeck(Card deck[], int n);
+void dealCards(Card deck[], Player players[], int from, int perPlayer);
 char suits[4][10] = {"Clubs","Diamonds","Hearts","Spades"};
 char ranks[8][3] = {"7","8","9","10","J","Q","K","A"};
 
@@ -18,11 +24,32 @@ int main(void)
 {
 	srand(time(NULL));
 	Card deck[32];	// space for all 32 cards
+	Player players[4];
         initDeck(deck);	// fill the deck with all 32 cards
 	shuffleDeck(deck, 32);   // shuffle it
-        printDeck(deck, 32);// print every card in the deck
+	
+	for (int p=0; p<4; p++)
+	{
+        	players[p].numCards = 0;        //starting every hand empty
+	}
+	dealCards(deck, players, 0,4);
+	printf("Player 1 has %d cards\n",players[0].numCards);
+
 	return 0;
 }
+
+void dealCards(Card deck[], Player players[], int from, int perPlayer)
+{
+	for(int p =0; p<4; p++)	// each of the 4 players
+	{
+		for( int i=0; i < perPlayer; i++)	// each card they get
+		{
+			players[p].hand[players[p].numCards] = deck[from + p * perPlayer + i];
+			players[p].numCards++ ;
+		}
+	}
+}
+
 
 // prints one card, like "A of Spades"
 void printCard(Card c)
