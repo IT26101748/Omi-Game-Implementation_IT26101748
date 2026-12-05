@@ -55,19 +55,21 @@ void printDeck(Card deck[], int n)
         }
 }
 
-void swapCards(Card *a, Card *b)
+// swaps two cards
+void swapCards(Card *a, Card *b)	
 {
 	Card temp = *a;
 	*a = *b;
 	*b = temp;
 }
 
+// shuffles the deck by swapping cards randomly
 void shuffleDeck(Card deck[], int n)
 {
-	for(int i=n-1; i>0 ; i--)
+	for(int i=n-1; i>0 ; i--)// start from the last card and go backwards to the second card
 	{
-		int j = rand()%(i+1);
-		swapCards(&deck[i], &deck[j]);
+		int j = rand()%(i+1);	// pick a random position from 0 to i
+		swapCards(&deck[i], &deck[j]);// swap card i with the card at j
 	}
 }
 
