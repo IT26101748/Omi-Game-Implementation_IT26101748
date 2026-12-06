@@ -153,11 +153,11 @@ int main(void)
 
         if (team1MatchScore >= 10)
         {
-                printf("🎉 CONGRATULATIONS! Team 1 wins the match! 🎉\n");
+                printf("*** CONGRATULATIONS! Team 1 wins the match! ***\n");
         }
         else
         {
-                printf("💀 GAME OVER! Team 2 wins the match! 💀\n");
+                printf("*** GAME OVER! Team 2 wins the match! ***\n");
         }
 
         return 0;
@@ -166,12 +166,14 @@ int main(void)
 
 void dealCards(Card deck[], Player players[], int from, int perPlayer)
 {
-	for(int p =0; p<4; p++)	// each of the 4 players
+	int deckIndex = from; // start picking from the requested deck offset position
+	for (int p = 0; p < 4; p++)	// each of the 4 players
 	{
-		for( int i=0; i < perPlayer; i++)	// each card they get
+		for (int i = 0; i < perPlayer; i++)	// each card they get
 		{
-			players[p].hand[players[p].numCards] = deck[from + p * perPlayer + i];
-			players[p].numCards++ ;
+			players[p].hand[players[p].numCards] = deck[deckIndex];
+			players[p].numCards++;
+			deckIndex++; // step forward sequentially to the next fresh card
 		}
 	}
 }
