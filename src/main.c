@@ -29,6 +29,9 @@ int main(void)
 	Card deck[32];	// space for all 32 cards
 	Player players[4];
 	int trumpSuit = -1;
+	int team1Tricks = 0; // tracking tricks won by Player 1 and Player 3
+        int team2Tricks = 0; // tracking tricks won by Player 2 and Player 4
+
 
         initDeck(deck);	// fill the deck with all 32 cards
 	shuffleDeck(deck, 32);   // shuffle it
@@ -73,13 +76,42 @@ int main(void)
 	int nextLeader = 0; // Player 1 leads the very first trick
         for (int trick = 1; trick <= 8; trick++)
         {
-                printf("\n===================================\n");
+		printf("\n===================================\n");
                 printf("          PLAYING TRICK %d          \n", trick);
                 printf("===================================\n");
-                
-                // Pass the current leader and update it with the round winner
+
                 nextLeader = playTrick(players, nextLeader, trumpSuit);
+
+                // Check which team won the trick round
+                if (nextLeader == 0 || nextLeader == 2)
+                {
+                        team1Tricks++; // Team 1 wins the trick
+                }
+                else
+                {
+                        team2Tricks++; // Team 2 wins the trick
+                }
+
+                // Print the running trick totals on screen
+                printf("Current Score -> Team 1: %d | Team 2: %d\n", team1Tricks, team2Tricks);
         }
+	
+	// Print final deal results
+        printf("\n===================================\n");
+        printf("           DEAL RESULTS            \n");
+        printf("===================================\n");
+        printf("Team 1 total tricks: %d\n", team1Tricks);
+        printf("Team 2 total tricks: %d\n", team2Tricks);
+
+        if (team1Tricks >= 5)
+        {
+                printf(">>> Team 1 wins the deal! <<<\n");
+        }
+        else
+        {
+                printf(">>> Team 2 wins the deal! <<<\n");
+        }
+
 	return 0;
 }
 
