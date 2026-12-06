@@ -19,6 +19,7 @@ void shuffleDeck(Card deck[], int n);
 void dealCards(Card deck[], Player players[], int from, int perPlayer);
 void displayHand(Player p);
 int playTrick(Player players[], int startingPlayer, int trumpSuit);
+void logEvent(const char *message);
 
 char suits[4][10] = {"Clubs","Diamonds","Hearts","Spades"};
 char ranks[8][3] = {"7","8","9","10","J","Q","K","A"};
@@ -43,7 +44,12 @@ int main(void)
                 printf("\n===================================\n");
                 printf("          STARTING DEAL %d          \n", dealNumber);
                 printf("===================================\n");
-                printf("Current Match Score -> Team 1: %d/10 | Team 2: %d/10\n", team1MatchScore, team2MatchScore);
+                
+		// to update file log match 
+                char logBuffer[100];
+                sprintf(logBuffer, "--- DEAL %d STARTED --- Match Score -> Team 1: %d | Team 2: %d", dealNumber, team1MatchScore, team2MatchScore);
+                logEvent(logBuffer);
+
 
                 initDeck(deck); 
                 shuffleDeck(deck, 32);   
@@ -114,15 +120,30 @@ int main(void)
                 {
                         printf(">>> Team 1 wins the deal! (+1 point) <<<\n");
                         team1MatchScore += 1;
+			logEvent("Deal Result: Team 1 won the deal (+1 point)");
                 }
                 else
                 {
                         printf(">>> Team 2 wins the deal! Team 1 lost trump choice. (+2 points) <<<\n");
                         team2MatchScore += 2;
+			logEvent("Deal Result: Team 2 won the deal (+2 points)");
                 }
+               
 
                 dealNumber++; // update deal index for the next rotation loop
         }
+
+	// file log match completion code
+        logEvent("=========================================");
+        if (team1MatchScore >= 10)
+        {
+                logEvent("MATCH COMPLETED: Team 1 wins the entire match!");
+        }
+        else
+        {
+                logEvent("MATCH COMPLETED: Team 2 wins the entire match!");
+        }
+        logEvent("=========================================");
 
         // Print final match graduation banner
         printf("\n===================================\n");
@@ -315,6 +336,16 @@ int playTrick(Player players[], int startingPlayer, int trumpSuit)
 
 }
 
-
+// opens a permanent log file in append mode to save match history safely
+void logEvent(const char *message)
+{
+        FILE *logFile = fopen("gamelog.txt", "a"); // "a" appends without wiping past games
+        
+        if (logFile != NULL)
+        {
+                fprintf(logFile, "%s\n", message);
+                fclose(logFile); // always close to flush buffer completely
+        }
+}
 
 
