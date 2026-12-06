@@ -12,12 +12,16 @@ typedef struct{
 	int numCards;
 }Player;
 
+
+
+
 void initDeck(Card deck[]);
 void printDeck(Card deck[], int n);
 void printCard(Card c);
 void shuffleDeck(Card deck[], int n);
 void dealCards(Card deck[], Player players[], int from, int perPlayer);
 void displayHand(Player p);
+void playTrick(Player players[], int startingPlayer, int trumpSuit);
 
 char suits[4][10] = {"Clubs","Diamonds","Hearts","Spades"};
 char ranks[8][3] = {"7","8","9","10","J","Q","K","A"};
@@ -54,7 +58,7 @@ int main(void)
 		displayHand(players[p]);
 	}
 	printf("Player 1 has %d cards\n",players[0].numCards);
-
+	playTrick(players, 0, trumpSuit);
 	return 0;
 }
 
@@ -127,6 +131,38 @@ void displayHand(Player p)
 		printf("%d. ",i+1);
 		printCard(p.hand[i]);
 	}
+}
+
+void playTrick(Player players[], int startingPlayer, int trumpSuit)
+{
+	int cardChoice;
+
+	printf("\n===================================\n");
+	printf("          PLAYING TRICK 1          \n");
+	printf("===================================\n");
+
+	for (int i = 0; i < 4; i++)
+	{
+		int p = (startingPlayer + i) % 4; // rotate turns correctly
+                
+		printf("\nPlayer %d's Turn:\n", p + 1);
+		displayHand(players[p]);
+		printf("Choose a card to play (1-%d): ", players[p].numCards);
+		scanf("%d", &cardChoice);
+
+		int chosenIdx = cardChoice - 1; // convert to 0-based index
+
+		printf("Player %d played: ", p + 1);
+		printCard(players[p].hand[chosenIdx]);
+
+		// remove card from hand by shifting remaining cards left
+		for (int j = chosenIdx; j < players[p].numCards - 1; j++)
+		{
+			players[p].hand[j] = players[p].hand[j + 1];
+	       	}
+
+		players[p].numCards--; // reduce card count
+	 }
 }
 
 
