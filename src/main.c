@@ -31,6 +31,10 @@ int main(void)
         int team1MatchScore = 0;
         int team2MatchScore = 0;
         int dealNumber = 1;
+	int currentDealer = 0;       
+        int nextTrumpChooser = 0;    // Starts with Player 1 (index 0)
+        int specialScoringDeal = 0;  // Flag for tracking 4-4 draws
+
 
         // Loop the game continuously until a team hits 10 points
         while (team1MatchScore < 10 && team2MatchScore < 10)
@@ -62,27 +66,32 @@ int main(void)
                 // First deal phase
                 dealCards(deck, players, 0, 4);  
 
-                // Safe Trump Selection Phase
-                printf("\n--- Trump Selection Phase ---\n");
-                printf("Player 1's initial 4 cards:\n");
-                displayHand(players[0]);
+		// Safe Trump Selection Phase ( for rotating chooser)
+		printf("\n--- Trump Selection Phase ---\n");
+
+		if (nextTrumpChooser == 0) // Human Player
+		{
+        		printf("Player 1's (Your) initial 4 cards:\n");
+        		displayHand(players[0]);
+        
+        		int validTrump = 0;
+        		while (!validTrump)
+        		{
+                		printf("\nChoose Trump Suit (0: Clubs, 1: Diamonds, 2: Hearts, 3: Spades): ");
+                		scanf("%d", &trumpSuit);
                 
-                int validTrump = 0;
-                while (!validTrump)
-                {
-                        printf("\nChoose Trump Suit (0: Clubs, 1: Diamonds, 2: Hearts, 3: Spades): ");
-                        scanf("%d", &trumpSuit);
-                        
-                        if (trumpSuit >= 0 && trumpSuit <= 3)
-                        {
-                                validTrump = 1; 
-                        }
-                        else
-                        {
-                                printf("Invalid suit code! Please enter a number from 0 to 3.\n");
-                        }
-                }
-                printf("Trump suit set to: %s\n\n", suits[trumpSuit]);
+                		if (trumpSuit >= 0 && trumpSuit <= 3) validTrump = 1; 
+                		else printf("Invalid suit code! Please enter a number from 0 to 3.\n");
+        		}
+		}		
+		else // Computer Bots (Players 2, 3, or 4)
+		{
+       			 // Simple bot strategy: Pick a random suit or the suit of their first card
+        		trumpSuit = players[nextTrumpChooser].hand[0].suit;
+        		printf("Player %d (Computer) chooses Trump Suit based on strategy.\n", nextTrumpChooser + 1);
+		}
+		printf("Trump suit set to: %s\n\n", suits[trumpSuit]);
+
 
                 // Second deal phase
                 dealCards(deck, players, 16, 4);
@@ -116,19 +125,51 @@ int main(void)
                 printf("Team 1 total tricks: %d\n", team1Tricks);
                 printf("Team 2 total tricks: %d\n", team2Tricks);
 
-                if (team1Tricks >= 5)
+                int pointsAwarded = 0;
+
+                // Handle Draw Rule (Section 4)
+                if (team1Tricks == 4 && team2Tricks == 4) 
                 {
-                        printf(">>> Team 1 wins the deal! (+1 point) <<<\n");
-                        team1MatchScore += 1;
-			logEvent("Deal Result: Team 1 won the deal (+1 point)");
+                        printf(">>> Deal ended in a DRAW! Next deal is a Special Scoring Deal. <<<\n");
+                        specialScoringDeal = 1; 
                 }
-                else
+                else if (team1Tricks > 4) 
                 {
-                        printf(">>> Team 2 wins the deal! Team 1 lost trump choice. (+2 points) <<<\n");
-                        team2MatchScore += 2;
-			logEvent("Deal Result: Team 2 won the deal (+2 points)");
+                        if (specialScoringDeal) {
+                                pointsAwarded = 2; 
+                                specialScoringDeal = 0;
+                                printf(">>> Team 1 wins the Special Scoring Deal! (+2 points) <<<\n");
+                        } else {
+                                if (nextTrumpChooser == 0 || nextTrumpChooser == 2) {
+                                        pointsAwarded = 1; 
+                                        printf(">>> Team 1 (Trump Chooser) wins the deal! (+1 point) <<<\n");
+                                } else {
+                                        pointsAwarded = 2; 
+                                        printf(">>> Team 1 defended successfully! Trump chooser lost. (+2 points) <<<\n");
+                                }
+                        }
+                        team1MatchScore += pointsAwarded;
                 }
-               
+                else 
+                {
+                        if (specialScoringDeal) {
+                                pointsAwarded = 2;
+                                specialScoringDeal = 0;
+                                printf(">>> Team 2 wins the Special Scoring Deal! (+2 points) <<<\n");
+                        } else {
+                                if (nextTrumpChooser == 1 || nextTrumpChooser == 3) {
+                                        pointsAwarded = 1;
+                                        printf(">>> Team 2 (Trump Chooser) wins the deal! (+1 point) <<<\n");
+                                } else {
+                                        pointsAwarded = 2;
+                                        printf(">>> Team 2 defended successfully! Trump chooser lost. (+2 points) <<<\n");
+                                }
+                        }
+                        team2MatchScore += pointsAwarded;
+                }
+
+                // Rotate the responsibility for selecting the trump suit (Section 2)
+                nextTrumpChooser = (nextTrumpChooser + 1) % 4;               
 
                 dealNumber++; // update deal index for the next rotation loop
         }
