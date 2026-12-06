@@ -132,65 +132,91 @@ void displayHand(Player p)
 
 void playTrick(Player players[], int startingPlayer, int trumpSuit)
 {
-       	int cardChoice;
-	int leadSuit = -1; 
+        int cardChoice;
+        int leadSuit = -1; // -1 means no card played yet
 
-	printf("\n===================================\n");
-	printf("          PLAYING TRICK 1          \n");
-	printf("===================================\n");
+        // SLIIT Lecture variables for tracking the round state
+        int winningPlayer = -1;
+        int highestRank = -1;
+        int trumpPlayed = 0; // 0 = false, 1 = true flag
 
-	for (int i = 0; i < 4; i++)
-	{
-		// this formula keeps the loop rotating clockwise between players 0 to 3
-		int p = (startingPlayer + i) % 4; 
-		int chosenIdx = 0;
-		
-		printf("\nPlayer %d's Turn:\n", p + 1);
+        printf("\n===================================\n");
+        printf("          PLAYING TRICK 1          \n");
+        printf("===================================\n");
 
-                // player 1 is the human, everyone else is a bot
-                if (p == 0) 
+        for (int i = 0; i < 4; i++)
+        {
+                int p = (startingPlayer + i) % 4; // clock rotation
+                int chosenIdx = 0;
+                
+                printf("\nPlayer %d's Turn:\n", p + 1);
+
+                if (p == 0) // Human player condition
                 {
-                        displayHand(players[p]); // print our available cards on screen
+                        displayHand(players[p]); // print array cards
                         printf("Choose a card to play (1-%d): ", players[p].numCards);
                         scanf("%d", &cardChoice);
-                        chosenIdx = cardChoice - 1; // shifting down by 1 to match array index structure
+                        chosenIdx = cardChoice - 1; // map down to 0-index
                 }
-                else 
+                else // Computer bots tracking block
                 {
-                        // default choice
-                        chosenIdx = 0; 
+                        chosenIdx = 0; // fallback standard choice
 
-                        // follow suit rule
+                        // Relational rule: Match lead suit if possible
                         if (i > 0 && leadSuit != -1)
                         {
                                 for (int c = 0; c < players[p].numCards; c++)
                                 {
                                         if (players[p].hand[c].suit == leadSuit)
                                         {
-                                                chosenIdx = c; // found a matching suit card, choosing this index instead
-                                                break; // break out early since we found a valid card to follow suit
+                                                chosenIdx = c; // found matching suit element
+                                                break;
                                         }
                                 }
                         }
                 }
                 
-                // first card sets lead suit
-                if (i == 0)
+                Card playedCard = players[p].hand[chosenIdx];
+
+                if (i == 0) // setup lead suit baseline
                 {
-                        leadSuit = players[p].hand[chosenIdx].suit;
+                        leadSuit = playedCard.suit;
                 }
 
                 printf("Player %d played: ", p + 1);
-                printCard(players[p].hand[chosenIdx]);
+                printCard(playedCard);
 
-                // remove card by shifting left
+                // --- EVALUATE HIGHEST CARD (WINNER DETERMINATION) ---
+                if (playedCard.suit == trumpSuit) // Check for trumps
+                {
+                        if (!trumpPlayed || playedCard.rank > highestRank)
+                        {
+                                trumpPlayed = 1;
+                                highestRank = playedCard.rank;
+                                winningPlayer = p;
+                        }
+                }
+                else if (!trumpPlayed && playedCard.suit == leadSuit) // Check lead match
+                {
+                        if (playedCard.rank > highestRank)
+                        {
+                                highestRank = playedCard.rank;
+                                winningPlayer = p;
+                        }
+                }
+
+                // Shifting remainder array values left to erase played card slot
                 for (int j = chosenIdx; j < players[p].numCards - 1; j++)
                 {
                         players[p].hand[j] = players[p].hand[j + 1];
                 }
-                players[p].numCards--; // update card count
+                players[p].numCards--; // drop count tracking variable
         }
+
+        // Output final round score calculation status
+        printf("\n>>> Player %d wins the trick! <<<\n", winningPlayer + 1);
 }
+
 
 
 
