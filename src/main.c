@@ -26,93 +26,121 @@ char ranks[8][3] = {"7","8","9","10","J","Q","K","A"};
 int main(void)
 {
 	srand(time(NULL));
-	Card deck[32];	// space for all 32 cards
-	Player players[4];
-	int trumpSuit = -1;
-	int team1Tricks = 0; // tracking tricks won by Player 1 and Player 3
-        int team2Tricks = 0; // tracking tricks won by Player 2 and Player 4
+	// Match score tracking variables
+        int team1MatchScore = 0;
+        int team2MatchScore = 0;
+        int dealNumber = 1;
 
-
-        initDeck(deck);	// fill the deck with all 32 cards
-	shuffleDeck(deck, 32);   // shuffle it
-	
-	for (int p=0; p<4; p++)
-	{
-        	players[p].numCards = 0;        //starting every hand empty
-	}
-	dealCards(deck, players, 0,4);	// first deal
-	
-	// new trump selection phase
-        printf("\n--- Trump Selection Phase ---\n");
-	printf("Player 1's initial 4 cards:\n");
-	displayHand(players[0]);
-	
-	int validTrump = 0;
-        while (!validTrump)
+        // Loop the game continuously until a team hits 10 points
+        while (team1MatchScore < 10 && team2MatchScore < 10)
         {
-                printf("\nChoose Trump Suit (0: Clubs, 1: Diamonds, 2: Hearts, 3: Spades): ");
-                scanf("%d", &trumpSuit);
+                Card deck[32];  
+                Player players[4];
+                int trumpSuit = -1;
+                int team1Tricks = 0; 
+                int team2Tricks = 0;
 
-                // Relational validation check: ensures input is strictly between 0 and 3
-                if (trumpSuit >= 0 && trumpSuit <= 3)
-                {
-                        validTrump = 1; // input is safe, exit loop
-                }
-                else
-                {
-                        printf("Invalid suit code! Please enter a number from 0 to 3.\n");
-                }
-        }
-	
-	printf("Trump suit set to: %s\n\n", suits[trumpSuit]);
-        
-        dealCards(deck, players, 16, 4);
-	for (int p = 0; p < 4; p++)
-	{
-		printf("Player %d:\n", p + 1);
-		displayHand(players[p]);
-	}
-	printf("Player 1 has %d cards\n",players[0].numCards);
-	int nextLeader = 0; // Player 1 leads the very first trick
-        for (int trick = 1; trick <= 8; trick++)
-        {
-		printf("\n===================================\n");
-                printf("          PLAYING TRICK %d          \n", trick);
+                printf("\n===================================\n");
+                printf("          STARTING DEAL %d          \n", dealNumber);
                 printf("===================================\n");
+                printf("Current Match Score -> Team 1: %d/10 | Team 2: %d/10\n", team1MatchScore, team2MatchScore);
 
-                nextLeader = playTrick(players, nextLeader, trumpSuit);
+                initDeck(deck); 
+                shuffleDeck(deck, 32);   
 
-                // Check which team won the trick round
-                if (nextLeader == 0 || nextLeader == 2)
+                for (int p = 0; p < 4; p++)
                 {
-                        team1Tricks++; // Team 1 wins the trick
+                        players[p].numCards = 0;        
+                }
+
+                // First deal phase
+                dealCards(deck, players, 0, 4);  
+
+                // Safe Trump Selection Phase
+                printf("\n--- Trump Selection Phase ---\n");
+                printf("Player 1's initial 4 cards:\n");
+                displayHand(players[0]);
+                
+                int validTrump = 0;
+                while (!validTrump)
+                {
+                        printf("\nChoose Trump Suit (0: Clubs, 1: Diamonds, 2: Hearts, 3: Spades): ");
+                        scanf("%d", &trumpSuit);
+                        
+                        if (trumpSuit >= 0 && trumpSuit <= 3)
+                        {
+                                validTrump = 1; 
+                        }
+                        else
+                        {
+                                printf("Invalid suit code! Please enter a number from 0 to 3.\n");
+                        }
+                }
+                printf("Trump suit set to: %s\n\n", suits[trumpSuit]);
+
+                // Second deal phase
+                dealCards(deck, players, 16, 4);
+
+                // Run all 8 trick rounds
+                int nextLeader = 0; 
+                for (int trick = 1; trick <= 8; trick++)
+                {
+                        printf("\n===================================\n");
+                        printf("          PLAYING TRICK %d          \n", trick);
+                        printf("===================================\n");
+                        
+                        nextLeader = playTrick(players, nextLeader, trumpSuit);
+
+                        if (nextLeader == 0 || nextLeader == 2)
+                        {
+                                team1Tricks++; 
+                        }
+                        else
+                        {
+                                team2Tricks++; 
+                        }
+
+                        printf("Current Tricks -> Team 1: %d | Team 2: %d\n", team1Tricks, team2Tricks);
+                }
+
+                // Calculate and award match points at the end of the deal
+                printf("\n===================================\n");
+                printf("           DEAL %d RESULTS           \n", dealNumber);
+                printf("===================================\n");
+                printf("Team 1 total tricks: %d\n", team1Tricks);
+                printf("Team 2 total tricks: %d\n", team2Tricks);
+
+                if (team1Tricks >= 5)
+                {
+                        printf(">>> Team 1 wins the deal! (+1 point) <<<\n");
+                        team1MatchScore += 1;
                 }
                 else
                 {
-                        team2Tricks++; // Team 2 wins the trick
+                        printf(">>> Team 2 wins the deal! Team 1 lost trump choice. (+2 points) <<<\n");
+                        team2MatchScore += 2;
                 }
 
-                // Print the running trick totals on screen
-                printf("Current Score -> Team 1: %d | Team 2: %d\n", team1Tricks, team2Tricks);
+                dealNumber++; // update deal index for the next rotation loop
         }
-	
-	// Print final deal results
-        printf("\n===================================\n");
-        printf("           DEAL RESULTS            \n");
-        printf("===================================\n");
-        printf("Team 1 total tricks: %d\n", team1Tricks);
-        printf("Team 2 total tricks: %d\n", team2Tricks);
 
-        if (team1Tricks >= 5)
+        // Print final match graduation banner
+        printf("\n===================================\n");
+        printf("          MATCH COMPLETED          \n");
+        printf("===================================\n");
+        printf("Final Match Score -> Team 1: %d | Team 2: %d\n", team1MatchScore, team2MatchScore);
+
+        if (team1MatchScore >= 10)
         {
-                printf(">>> Team 1 wins the deal! <<<\n");
+                printf("🎉 CONGRATULATIONS! Team 1 wins the match! 🎉\n");
         }
         else
         {
-                printf(">>> Team 2 wins the deal! <<<\n");
+                printf("💀 GAME OVER! Team 2 wins the match! 💀\n");
         }
 
-	return 0;
+        return 0;
+  
 }
 
 void dealCards(Card deck[], Player players[], int from, int perPlayer)
