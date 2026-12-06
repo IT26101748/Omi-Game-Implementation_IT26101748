@@ -18,7 +18,7 @@ void printCard(Card c);
 void shuffleDeck(Card deck[], int n);
 void dealCards(Card deck[], Player players[], int from, int perPlayer);
 void displayHand(Player p);
-void playTrick(Player players[], int startingPlayer, int trumpSuit);
+int playTrick(Player players[], int startingPlayer, int trumpSuit);
 
 char suits[4][10] = {"Clubs","Diamonds","Hearts","Spades"};
 char ranks[8][3] = {"7","8","9","10","J","Q","K","A"};
@@ -44,8 +44,23 @@ int main(void)
 	printf("Player 1's initial 4 cards:\n");
 	displayHand(players[0]);
 	
-	printf("\nChoose Trump Suit (0: Clubs, 1: Diamonds, 2: Hearts, 3: Spades): ");
-	scanf("%d", &trumpSuit);
+	int validTrump = 0;
+        while (!validTrump)
+        {
+                printf("\nChoose Trump Suit (0: Clubs, 1: Diamonds, 2: Hearts, 3: Spades): ");
+                scanf("%d", &trumpSuit);
+
+                // Relational validation check: ensures input is strictly between 0 and 3
+                if (trumpSuit >= 0 && trumpSuit <= 3)
+                {
+                        validTrump = 1; // input is safe, exit loop
+                }
+                else
+                {
+                        printf("Invalid suit code! Please enter a number from 0 to 3.\n");
+                }
+        }
+	
 	printf("Trump suit set to: %s\n\n", suits[trumpSuit]);
         
         dealCards(deck, players, 16, 4);
@@ -55,7 +70,16 @@ int main(void)
 		displayHand(players[p]);
 	}
 	printf("Player 1 has %d cards\n",players[0].numCards);
-	playTrick(players, 0, trumpSuit);
+	int nextLeader = 0; // Player 1 leads the very first trick
+        for (int trick = 1; trick <= 8; trick++)
+        {
+                printf("\n===================================\n");
+                printf("          PLAYING TRICK %d          \n", trick);
+                printf("===================================\n");
+                
+                // Pass the current leader and update it with the round winner
+                nextLeader = playTrick(players, nextLeader, trumpSuit);
+        }
 	return 0;
 }
 
@@ -130,19 +154,14 @@ void displayHand(Player p)
 	}
 }
 
-void playTrick(Player players[], int startingPlayer, int trumpSuit)
+int playTrick(Player players[], int startingPlayer, int trumpSuit)
 {
         int cardChoice;
         int leadSuit = -1; // -1 means no card played yet
 
-        // SLIIT Lecture variables for tracking the round state
         int winningPlayer = -1;
         int highestRank = -1;
         int trumpPlayed = 0; // 0 = false, 1 = true flag
-
-        printf("\n===================================\n");
-        printf("          PLAYING TRICK 1          \n");
-        printf("===================================\n");
 
         for (int i = 0; i < 4; i++)
         {
@@ -153,10 +172,26 @@ void playTrick(Player players[], int startingPlayer, int trumpSuit)
 
                 if (p == 0) // Human player condition
                 {
-                        displayHand(players[p]); // print array cards
-                        printf("Choose a card to play (1-%d): ", players[p].numCards);
-                        scanf("%d", &cardChoice);
-                        chosenIdx = cardChoice - 1; // map down to 0-index
+			displayHand(players[p]); // show our hand
+                        
+                        // Keep asking until they enter a valid card number
+                        int validChoice = 0;
+                        while (!validChoice)
+                        {
+                                printf("Choose a card to play (1-%d): ", players[p].numCards);
+                                scanf("%d", &cardChoice);
+                                
+                                if (cardChoice >= 1 && cardChoice <= players[p].numCards)
+                                {
+                                        validChoice = 1; // input is clean, break validation loop
+                                }
+                                else
+                                {
+                                        printf("Invalid choice! Please pick a number from the list.\n");
+                                }
+                        }
+                        
+                        chosenIdx = cardChoice - 1; // convert to clean index safely
                 }
                 else // Computer bots tracking block
                 {
@@ -215,6 +250,9 @@ void playTrick(Player players[], int startingPlayer, int trumpSuit)
 
         // Output final round score calculation status
         printf("\n>>> Player %d wins the trick! <<<\n", winningPlayer + 1);
+
+	return winningPlayer; // return the winner index to lead the next round
+
 }
 
 
