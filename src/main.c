@@ -345,8 +345,20 @@ void logEvent(const char *message)
         
         if (logFile != NULL)
         {
-                fprintf(logFile, "%s\n", message);
-                fclose(logFile); // always close to flush buffer completely
+		time_t rawTime;
+                struct tm *timeInfo;
+                char timeBuffer[30];
+
+                // fetch current calendar time from system hardware
+                time(&rawTime);
+                timeInfo = localtime(&rawTime);
+
+                // format time as [YYYY-MM-DD HH:MM:SS]
+                strftime(timeBuffer, sizeof(timeBuffer), "[%Y-%m-%d %H:%M:%S]", timeInfo);
+
+                // write timestamp along with the message to the file
+                fprintf(logFile, "%s %s\n", timeBuffer, message);
+                fclose(logFile); // flush buffer completely
         }
 }
 
