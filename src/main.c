@@ -12,9 +12,6 @@ typedef struct{
 	int numCards;
 }Player;
 
-
-
-
 void initDeck(Card deck[]);
 void printDeck(Card deck[], int n);
 void printCard(Card c);
@@ -129,13 +126,14 @@ void displayHand(Player p)
 	for (int i=0; i<p.numCards; i++)
 	{
 		printf("%d. ",i+1);
-		printCard(p.hand[i]);
+		printCard(p.hand[i]); // -1 means no card played yet
 	}
 }
 
 void playTrick(Player players[], int startingPlayer, int trumpSuit)
 {
-	int cardChoice;
+       	int cardChoice;
+	int leadSuit = -1; 
 
 	printf("\n===================================\n");
 	printf("          PLAYING TRICK 1          \n");
@@ -143,26 +141,56 @@ void playTrick(Player players[], int startingPlayer, int trumpSuit)
 
 	for (int i = 0; i < 4; i++)
 	{
-		int p = (startingPlayer + i) % 4; // rotate turns correctly
-                
+		// this formula keeps the loop rotating clockwise between players 0 to 3
+		int p = (startingPlayer + i) % 4; 
+		int chosenIdx = 0;
+		
 		printf("\nPlayer %d's Turn:\n", p + 1);
-		displayHand(players[p]);
-		printf("Choose a card to play (1-%d): ", players[p].numCards);
-		scanf("%d", &cardChoice);
 
-		int chosenIdx = cardChoice - 1; // convert to 0-based index
+                // player 1 is the human, everyone else is a bot
+                if (p == 0) 
+                {
+                        displayHand(players[p]); // print our available cards on screen
+                        printf("Choose a card to play (1-%d): ", players[p].numCards);
+                        scanf("%d", &cardChoice);
+                        chosenIdx = cardChoice - 1; // shifting down by 1 to match array index structure
+                }
+                else 
+                {
+                        // default choice
+                        chosenIdx = 0; 
 
-		printf("Player %d played: ", p + 1);
-		printCard(players[p].hand[chosenIdx]);
+                        // follow suit rule
+                        if (i > 0 && leadSuit != -1)
+                        {
+                                for (int c = 0; c < players[p].numCards; c++)
+                                {
+                                        if (players[p].hand[c].suit == leadSuit)
+                                        {
+                                                chosenIdx = c; // found a matching suit card, choosing this index instead
+                                                break; // break out early since we found a valid card to follow suit
+                                        }
+                                }
+                        }
+                }
+                
+                // first card sets lead suit
+                if (i == 0)
+                {
+                        leadSuit = players[p].hand[chosenIdx].suit;
+                }
 
-		// remove card from hand by shifting remaining cards left
-		for (int j = chosenIdx; j < players[p].numCards - 1; j++)
-		{
-			players[p].hand[j] = players[p].hand[j + 1];
-	       	}
+                printf("Player %d played: ", p + 1);
+                printCard(players[p].hand[chosenIdx]);
 
-		players[p].numCards--; // reduce card count
-	 }
+                // remove card by shifting left
+                for (int j = chosenIdx; j < players[p].numCards - 1; j++)
+                {
+                        players[p].hand[j] = players[p].hand[j + 1];
+                }
+                players[p].numCards--; // update card count
+        }
 }
+
 
 
